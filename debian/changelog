@@ -1,3 +1,31 @@
+cryptshield (2.0.0+deb1) stable; urgency=medium
+
+  * Debian packaging revision for upstream 2.0.0; the upstream sources, the
+    v2.0.0 tag and the Python distribution version are unchanged.
+  * Remove the custom postinst: it invoked "sudo apt-get update" and
+    "sudo apt-get install" at installation time, although shred is provided
+    by coreutils, an Essential package that is always installed. Package
+    installation no longer runs any maintainer-script code of its own beyond
+    the debhelper-generated postinst and prerm.
+  * debian/control: drop the explicit dependency on the Essential package
+    coreutils (lintian: depends-on-essential-package-without-using-version);
+    require python3 (>= 3.10); depend on the real package python3-pil
+    instead of the virtual python3-pillow; drop the undefined
+    ${shlibs:Depends} substvar; add a long description, Homepage and
+    Rules-Requires-Root.
+  * The metadata-cleaning libraries (python3-mutagen, python3-docx,
+    python3-openpyxl) are optional imports guarded by try/except, so they are
+    now Recommends rather than Depends. python3-pycryptodome is never imported
+    by CryptShield (it is only an optional backend of PyPDF2/pypdf) and is
+    dropped. PyPDF2 is not packaged in Debian, so PDF metadata cleaning is not
+    available in the Debian package.
+  * debian/changelog: fix the trailer lines of all entries (a single leading
+    space is required) so that the changelog parses completely.
+  * debian/copyright: include the full MIT license text and use the copyright
+    year of the upstream LICENSE file.
+
+ -- Wilmer Martinez <https://github.com/wilmerm>  Sat, 05 Dec 2026 11:55:00 -0400
+
 cryptshield (2.0.0) stable; urgency=medium
 
   * Updated version to 2.0.0 (major release with breaking changes)
@@ -12,7 +40,7 @@ cryptshield (2.0.0) stable; urgency=medium
   * Hardened the Nemo integration scripts (password never on a command line)
   * See the "Release notes: version 2.0.0" section of README.md
 
-  -- Wilmer Martinez <https://github.com/wilmerm>  Sat, 05 Dec 2026 12:00:00 +0000
+ -- Wilmer Martinez <https://github.com/wilmerm>  Sat, 05 Dec 2026 12:00:00 +0000
 
 cryptshield (1.1.1) stable; urgency=medium
 
@@ -20,7 +48,7 @@ cryptshield (1.1.1) stable; urgency=medium
   * Fixed minor bugs and improved performance
   * Updated documentation and installation instructions
 
-  -- Wilmer Martinez <https://github.com/wilmerm>  Mon, 22 Sep 2025 12:00:00 +0000
+ -- Wilmer Martinez <https://github.com/wilmerm>  Mon, 22 Sep 2025 12:00:00 +0000
 
 cryptshield (1.1.0) stable; urgency=medium
 
@@ -28,11 +56,11 @@ cryptshield (1.1.0) stable; urgency=medium
   * Added new features and improvements
   * Updated documentation and installation instructions
 
-  -- Wilmer Martinez <https://github.com/wilmerm>  Sun, 10 Aug 2025 12:00:00 +0000
+ -- Wilmer Martinez <https://github.com/wilmerm>  Sun, 10 Aug 2025 12:00:00 +0000
 
 cryptshield (1.0.0) unstable; urgency=medium
 
   * First package version
 
-  -- Wilmer Martinez <https://github.com/wilmerm>  Fri, 14 Feb 2025 12:00:00 +0000
+ -- Wilmer Martinez <https://github.com/wilmerm>  Fri, 14 Feb 2025 12:00:00 +0000
 

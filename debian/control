@@ -3,10 +3,21 @@ Maintainer: Wilmer Martinez <https://github.com/wilmerm>
 Section: utils
 Priority: optional
 Standards-Version: 4.5.0
+Rules-Requires-Root: no
+Homepage: https://github.com/wilmerm/cryptshield
 Build-Depends: debhelper-compat (= 13), dh-python, python3, python3-setuptools, python3-cryptography
-
 
 Package: cryptshield
 Architecture: all
-Depends: python3, ${python3:Depends}, ${shlibs:Depends}, ${misc:Depends}, coreutils, python3-pillow, python3-cryptography, python3-pycryptodome, python3-mutagen, python3-docx, python3-openpyxl
-Description: Cryptshield - Secure Encryption and Deletion Application
+Depends: python3 (>= 3.10), ${python3:Depends}, ${misc:Depends}, python3-cryptography, python3-pil
+Recommends: python3-mutagen, python3-docx, python3-openpyxl
+Description: Secure encryption and deletion application
+ CryptShield encrypts and decrypts files, directories and text with a
+ password (scrypt key derivation and ChaCha20-Poly1305 authenticated
+ encryption), can still decrypt data written by earlier versions, and
+ securely deletes files with shred.
+ .
+ It can also remove metadata from images (Pillow), audio files (mutagen) and
+ Word and Excel documents (python-docx, openpyxl). Those libraries are
+ optional; PDF metadata cleaning requires PyPDF2, which is not packaged in
+ Debian.
