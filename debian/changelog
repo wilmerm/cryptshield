@@ -1,3 +1,19 @@
+cryptshield (2.0.0) stable; urgency=medium
+
+  * Updated version to 2.0.0 (major release with breaking changes)
+  * New versioned streaming encryption format (scrypt + ChaCha20-Poly1305);
+    files written by this version cannot be opened by older versions
+  * Legacy (Fernet/MD5) data can still be decrypted
+  * Encryption and decryption outputs are verified and published without
+    overwriting; originals are deleted only after verification
+  * A password is now mandatory (no machine-derived default key); added
+    --password-stdin and --password-file
+  * Paths through symbolic links, ".", ".." and the filesystem root are refused
+  * Hardened the Nemo integration scripts (password never on a command line)
+  * See the "Release notes: version 2.0.0" section of README.md
+
+  -- Wilmer Martinez <https://github.com/wilmerm>  Sat, 05 Dec 2026 12:00:00 +0000
+
 cryptshield (1.1.1) stable; urgency=medium
 
   * Updated version to 1.1.1

@@ -12,8 +12,9 @@ This Python application allows you to encrypt files and directories with a passw
 
 ## **Requirements**
 
-- Python 3.x
-- Required libraries: `cryptography`, `piexif`, `pillow`, `PyPDF2`, `python-docx`, `openpyxl`, `mutagen`
+- Python 3.10 or newer
+- Required libraries (installed automatically by `pip install cryptshield`): `cryptography`, `pillow`
+- Optional libraries for metadata cleaning of PDF, DOCX, XLSX and audio/video files: `PyPDF2`, `python-docx`, `openpyxl`, `mutagen` (not installed automatically; see [Installing from PyPI](#installing-from-pypi))
 - `shred` (GNU coreutils) for deletion. `zip`/`unzip` are **not** needed anymore.
 
 ---
@@ -179,13 +180,60 @@ cryptshield clean_metadata /path/to/file.jpg false true true
 
 ## Release Information
 
-### Version 1.1.0
+### Release notes: version 2.0.0
 
-You can download the latest release of the **Cryptshield** package as a `.deb` file from the following link:
+Version 2.0.0 is a **major release with breaking changes** (see "Breaking changes and migration" below). It is distributed on **PyPI**; the Debian package is a separate channel (see [Debian package](#debian-package)).
+
+**Highlights**
+
+* **Versioned streaming encryption.** New files use format version 2: scrypt key derivation (N = 2^17, r = 8, p = 1, random 16-byte salt) and ChaCha20-Poly1305 in a chunked STREAM construction. The header is authenticated; wrong passwords, corruption, truncation and reordering are detected. Memory use stays constant for large files and directories are streamed without ever writing a plaintext archive.
+* **Backward-compatible decryption.** Legacy data (Fernet with an MD5-derived key, including legacy `.zipencrypted` archives) can still be decrypted. It is never written again.
+* **Verified encryption and safer deletion.** The encrypted output is re-read, decrypted and compared with the original, and synchronized to disk, before the original is removed. The original is removed only if it is unchanged. If deletion fails, the verified output is kept and exit status 3 is returned.
+* **No-overwrite publication.** Results are published without ever replacing an existing file (`renameat2(RENAME_NOREPLACE)`, falling back to `link()`/exclusive creation). `encrypt` and `decrypt` refuse to overwrite existing files and symbolic links.
+* **Password handling and temporary plaintext protection.** Passwords are prompted without echo (twice when encrypting), or read with `--password-stdin` / `--password-file`. Temporary files are created with mode `0600`, decrypted archives are extracted into a `0700` staging directory, and temporary data is removed on failure, Ctrl-C, `SIGHUP` and `SIGTERM`.
+* **Filesystem path restrictions.** `encrypt`, `decrypt` and `delete` refuse empty paths, the filesystem root and its aliases, names ending in `.` or `..`, and paths that go through a symbolic link before the last component. `delete` treats paths literally unless `--glob` is given.
+* **Nemo integration improvements.** The scripts pass the selected paths as separate arguments (never spliced into a command string, newline-safe through Nemo's URI list), hand the password to the terminal through a private `0600` file instead of the command line, verify that file before running, and report failures and partial results.
+
+**Breaking changes and migration**
+
+* Files encrypted with 2.0.0 **cannot be opened by CryptShield 1.x**. Decrypt them with 2.x. Existing 1.x data keeps working with 2.x; to move it to the new format, decrypt it with `--keep` and encrypt the result again, then remove the old file yourself once you have checked the new one.
+* A password is mandatory for encryption. The machine-derived default key is no longer used for new data (it is only accepted by the library functions `decrypt`/`decrypt_text` for reading legacy data). Passing the password as a positional argument still works but prints a warning; prefer the prompt, `--password-stdin` or `--password-file`.
+* `encrypt_text` returns a URL-safe base64 text (`Q1NIRA...`) instead of a Fernet token. `decrypt_text` still accepts legacy tokens.
+* `encrypt` deletes the original only after verification; use `--keep` (alias `--no-delete`) to keep it. Previously any third argument meant "delete".
+* `decrypt` only accepts names ending in `.encrypted` or `.zipencrypted`, never overwrites, and extracts directories next to the encrypted file (not into the current directory).
+* `cryptshield delete` no longer expands wildcards unless `--glob` is given.
+* `.`, `..`, the filesystem root and paths through a symbolic link directory are refused. Scripts that used `cryptshield encrypt .` or relied on symlinked directories (for example `/var/run/...`, a symlinked home or `/tmp`) must pass the real path.
+* New exit status 3: the output is complete and verified, but deleting the original (or the encrypted file) failed. Scripts that treated any non-zero status identically should handle it.
+
+**Documented security limitations**
+
+* Secure deletion is **best effort**: `shred` cannot guarantee unrecoverability on SSDs and flash storage, copy-on-write or journalling filesystems, snapshots, RAID, network/cloud storage or backups ([details](#secure-deletion-limitations)).
+* Path checks are made before the operation. A local attacker who can modify directories while the command runs could still swap a component for a link; CryptShield does not implement descriptor-based (`openat`/`O_NOFOLLOW`) traversal.
+* If the process is killed hard (`SIGKILL`, power loss) a `.cryptshield-*.tmp` file or directory may remain and, when decrypting, may contain partial plaintext.
+* The legacy format (Fernet with an MD5-derived key) is weak and is kept read-only for recovery only; it is loaded in memory while decrypted.
+* The test safeguards reduce risk but are not an operating-system security boundary ([details](#test-safeguards-defense-in-depth-not-isolation)).
+
+### Installing from PyPI
+
+```bash
+pip install cryptshield==2.0.0
+```
+
+This installs the required dependencies (`cryptography`, `pillow`) and the `cryptshield` command (also available as `python -m cryptshield`). Metadata cleaning of PDF, DOCX, XLSX and audio/video files additionally needs optional libraries, which are not installed automatically:
+
+```bash
+pip install PyPDF2 python-docx openpyxl mutagen
+```
+
+`shred` (GNU coreutils) must be available for deletion.
+
+### Debian package
+
+The Debian package is distributed separately from PyPI. The latest `.deb` published on GitHub is **1.1.1**, which predates the 2.0.0 changes described above (it uses the old format and the old command-line behavior). A 2.0.0 `.deb` has not been published yet.
 
 [Download Cryptshield 1.1.1 (.deb)](https://github.com/wilmerm/cryptshield/releases/download/v1.1.1/cryptshield_1.1.1_all.deb)
 
-### Installation
+#### Installation of the Debian package (1.1.1)
 
 To install the package on your system, run the following command:
 
