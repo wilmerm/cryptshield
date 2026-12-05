@@ -86,3 +86,6 @@ include = ["cryptshield"]
 
 [project.scripts]
 cryptshield = "cryptshield.cryptshield:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

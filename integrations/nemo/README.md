@@ -63,6 +63,12 @@ cp /path/to/cryptshield/integrations/nemo/*.sh ~/.local/share/nemo/scripts/
 chmod +x ~/.local/share/nemo/scripts/*.sh
 ```
 
+### Seguridad de los scripts
+
+- La clave se pide con un diálogo que no la muestra (y se confirma al cifrar). **No** se pasa como argumento ni se incluye en ningún comando generado: se entrega al terminal mediante un archivo privado (permisos `0600`, dentro de un directorio `0700` en `$XDG_RUNTIME_DIR`) que se elimina al terminar. Si el archivo de la clave no se puede escribir por completo (disco lleno, error de escritura), los scripts de cifrado y descifrado lo comprueban, lo releen y lo comparan antes de continuar; ante cualquier duda eliminan el directorio, avisan y terminan **sin ejecutar CryptShield**, de modo que una clave incompleta nunca llega a cifrar ni a borrar originales.
+- Las rutas seleccionadas se pasan como argumentos separados (nunca se insertan en una cadena de comandos), por lo que nombres con comillas, `$()`, espacios o `-` inicial son seguros. Los nombres con saltos de línea también se respetan, porque se usa la lista de URIs (codificada) que proporciona Nemo.
+- Cifrar elimina el original solo después de verificar el archivo cifrado. Eliminar trata los nombres de forma literal (sin comodines). Consulta el README principal sobre las limitaciones del borrado seguro.
+
 ### Requisitos:
 - Cryptshield instalado en el sistema
 - Zenity (para diálogos gráficos)
